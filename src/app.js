@@ -10441,6 +10441,14 @@ function applySavedRecipeToLabel(recipeId) {
   }
 }
 
+// iOS Safari：下拉選單選完後若立刻重繪畫面，原生選單會殘留浮在頁面上。
+// 先讓選單失焦關閉，等它收起後再套用與捲動。
+function selectAfterPickerClose(el, fn) {
+  const val = el.value;
+  try { el.blur(); } catch (e) {}
+  setTimeout(() => fn(val), 300);
+}
+
 function handleLabelSourceChange(val) {
   if (val.startsWith('recipe:')) {
     const rId = val.replace('recipe:', '');
@@ -10457,6 +10465,7 @@ function handleLabelSourceChange(val) {
 if (typeof window !== 'undefined') {
   window.applySavedRecipeToLabel = applySavedRecipeToLabel;
   window.handleLabelSourceChange = handleLabelSourceChange;
+  window.selectAfterPickerClose = selectAfterPickerClose;
 }
 
 function getLabelGeneratorHtml() {
@@ -10592,7 +10601,7 @@ function getLabelGeneratorHtml() {
                   </label>
                   <select
                     id="label-saved-recipe-dropdown"
-                    onchange="applySavedRecipeToLabel(this.value)"
+                    onchange="selectAfterPickerClose(this, applySavedRecipeToLabel)"
                     class="w-full px-3.5 py-2.5 bg-white border-2 border-emerald-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden shadow-xs cursor-pointer"
                   >
                     <option value="">-- 請點此展開選單，選擇要套用至法規標籤的水果搭配 --</option>
@@ -10765,7 +10774,7 @@ function getLabelGeneratorHtml() {
                 <label class="font-semibold text-slate-600">營養來源</label>
                 <div class="flex items-center space-x-2">
                   <select
-                    onchange="handleLabelSourceChange(this.value)"
+                    onchange="selectAfterPickerClose(this, handleLabelSourceChange)"
                     class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
                   >
                     <option value="plate" ${cfg.sourceType === 'plate' && !state.activeLabelRecipeId ? 'selected' : ''}>
