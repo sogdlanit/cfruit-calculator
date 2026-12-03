@@ -337,7 +337,7 @@ const SUPPLEMENTARY_INGREDIENTS = {
 };
 
 // ==========================================
-// 37款商業官方配方庫 (鮮果多區、超商區、R&D研發中)
+// 商業官方配方庫 (鮮果多區、超商區、R&D研發中)
 // ==========================================
 const DEFAULT_COMMERCIAL_RECIPES = [
   {
@@ -1621,6 +1621,228 @@ const DEFAULT_COMMERCIAL_RECIPES = [
       "sourceType": "plate"
     },
     "totalCalories": 570
+  },
+  {
+    "id": "recipe_xgd_20",
+    "name": "愛文芒果",
+    "zone": "鮮果多區",
+    "spec": "145g",
+    "plateItems": [
+      {
+        "fruitId": "mango_irwin",
+        "grams": 145,
+        "storageType": "fresh"
+      }
+    ],
+    "createdAt": "2026/12/03",
+    "totalWeight": 145,
+    "labelConfig": {
+      "productName": "愛文芒果",
+      "servingSize": 145,
+      "servingsPerPkg": 1,
+      "labelFormat": "dual",
+      "includeFiber": true,
+      "includeVitaminC": true,
+      "includePotassium": true,
+      "sourceType": "plate"
+    },
+    "totalCalories": 60.9
+  },
+  {
+    "id": "recipe_xgd_21",
+    "name": "純草莓",
+    "zone": "鮮果多區",
+    "spec": "125g",
+    "plateItems": [
+      {
+        "fruitId": "strawberry",
+        "grams": 125,
+        "storageType": "fresh"
+      }
+    ],
+    "createdAt": "2026/12/03",
+    "totalWeight": 125,
+    "labelConfig": {
+      "productName": "純草莓",
+      "servingSize": 125,
+      "servingsPerPkg": 1,
+      "labelFormat": "dual",
+      "includeFiber": true,
+      "includeVitaminC": true,
+      "includePotassium": true,
+      "sourceType": "plate"
+    },
+    "totalCalories": 48.8
+  },
+  {
+    "id": "recipe_rd_04",
+    "name": "藍莓800g",
+    "zone": "R&D研發中",
+    "spec": "800g",
+    "plateItems": [
+      {
+        "fruitId": "blueberry",
+        "grams": 800,
+        "storageType": "fresh"
+      }
+    ],
+    "createdAt": "2026/12/03",
+    "totalWeight": 800,
+    "labelConfig": {
+      "productName": "藍莓800g",
+      "servingSize": 800,
+      "servingsPerPkg": 1,
+      "labelFormat": "dual",
+      "includeFiber": true,
+      "includeVitaminC": true,
+      "includePotassium": true,
+      "sourceType": "plate"
+    },
+    "totalCalories": 424
+  },
+  {
+    "id": "recipe_rd_05",
+    "name": "芭樂藍莓",
+    "zone": "R&D研發中",
+    "spec": "170g",
+    "plateItems": [
+      {
+        "fruitId": "blueberry",
+        "grams": 40,
+        "storageType": "fresh"
+      },
+      {
+        "fruitId": "guava_pearl",
+        "grams": 130,
+        "storageType": "fresh"
+      }
+    ],
+    "createdAt": "2026/12/03",
+    "totalWeight": 170,
+    "labelConfig": {
+      "productName": "芭樂藍莓",
+      "servingSize": 170,
+      "servingsPerPkg": 1,
+      "labelFormat": "dual",
+      "includeFiber": true,
+      "includeVitaminC": true,
+      "includePotassium": true,
+      "sourceType": "plate"
+    },
+    "totalCalories": 75.8
+  },
+  {
+    "id": "recipe_rd_06",
+    "name": "金蘋鳳芭",
+    "zone": "R&D研發中",
+    "spec": "190g",
+    "plateItems": [
+      {
+        "fruitId": "pineapple",
+        "grams": 60,
+        "storageType": "fresh"
+      },
+      {
+        "fruitId": "apple_fuji",
+        "grams": 60,
+        "storageType": "fresh"
+      },
+      {
+        "fruitId": "guava_pearl",
+        "grams": 70,
+        "storageType": "fresh"
+      }
+    ],
+    "createdAt": "2026/12/03",
+    "totalWeight": 190,
+    "labelConfig": {
+      "productName": "金蘋鳳芭",
+      "servingSize": 190,
+      "servingsPerPkg": 1,
+      "labelFormat": "dual",
+      "includeFiber": true,
+      "includeVitaminC": true,
+      "includePotassium": true,
+      "sourceType": "plate"
+    },
+    "totalCalories": 86.4
+  },
+  {
+    "id": "recipe_rd_07",
+    "name": "紅心芭樂綜合A",
+    "zone": "R&D研發中",
+    "spec": "160g",
+    "plateItems": [
+      {
+        "fruitId": "guava_red",
+        "grams": 70,
+        "storageType": "fresh"
+      },
+      {
+        "fruitId": "apple_fuji",
+        "grams": 40,
+        "storageType": "fresh"
+      },
+      {
+        "fruitId": "strawberry",
+        "grams": 20,
+        "storageType": "fresh"
+      },
+      {
+        "fruitId": "banana",
+        "grams": 30,
+        "storageType": "fresh"
+      }
+    ],
+    "createdAt": "2026/12/03",
+    "totalWeight": 160,
+    "labelConfig": {
+      "productName": "紅心芭樂綜合A",
+      "servingSize": 160,
+      "servingsPerPkg": 1,
+      "labelFormat": "dual",
+      "includeFiber": true,
+      "includeVitaminC": true,
+      "includePotassium": true,
+      "sourceType": "plate"
+    },
+    "totalCalories": 80.7
+  },
+  {
+    "id": "recipe_rd_08",
+    "name": "紅心芭樂綜合B",
+    "zone": "R&D研發中",
+    "spec": "160g",
+    "plateItems": [
+      {
+        "fruitId": "guava_red",
+        "grams": 90,
+        "storageType": "fresh"
+      },
+      {
+        "fruitId": "apple_fuji",
+        "grams": 40,
+        "storageType": "fresh"
+      },
+      {
+        "fruitId": "banana",
+        "grams": 30,
+        "storageType": "fresh"
+      }
+    ],
+    "createdAt": "2026/12/03",
+    "totalWeight": 160,
+    "labelConfig": {
+      "productName": "紅心芭樂綜合B",
+      "servingSize": 160,
+      "servingsPerPkg": 1,
+      "labelFormat": "dual",
+      "includeFiber": true,
+      "includeVitaminC": true,
+      "includePotassium": true,
+      "sourceType": "plate"
+    },
+    "totalCalories": 81.3
   }
 ];
 
@@ -10206,9 +10428,9 @@ function getLabelGeneratorHtml() {
                 <button
                   onclick="restoreCommercialRecipes()"
                   class="text-3xs font-bold text-slate-600 hover:text-emerald-700 bg-white hover:bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200 transition shadow-2xs"
-                  title="重新同步官方 37 款商業配方"
+                  title="重新同步官方 ${DEFAULT_COMMERCIAL_RECIPES.length} 款商業配方"
                 >
-                  🔄 同步37款配方
+                  🔄 同步${DEFAULT_COMMERCIAL_RECIPES.length}款配方
                 </button>
                 <button
                   onclick="openRecipesModal()"
@@ -11310,9 +11532,9 @@ function renderModal() {
               <button
                 onclick="restoreCommercialRecipes()"
                 class="px-2.5 py-1 text-3xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition shadow-2xs flex items-center space-x-1"
-                title="重新同步/匯入官方 37 款鮮果多、超商與 R&D 配方"
+                title="重新同步/匯入官方 ${DEFAULT_COMMERCIAL_RECIPES.length} 款鮮果多、超商與 R&D 配方"
               >
-                <span>🔄 重新匯入37款商業配方</span>
+                <span>🔄 重新匯入${DEFAULT_COMMERCIAL_RECIPES.length}款商業配方</span>
               </button>
               <button onclick="closeRecipesModal()" class="p-1.5 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition">
                 ✕
@@ -11382,7 +11604,7 @@ function renderModal() {
               <div class="text-center py-12 text-slate-400 space-y-2 bg-white rounded-2xl border border-dashed border-slate-200">
                 <div class="text-3xl">📭</div>
                 <p class="text-sm font-medium">查無符合條件的配方紀錄</p>
-                <p class="text-xs text-slate-400">您可以切換上方分區標籤、清空搜尋關鍵字，或點選右上角「重新匯入37款商業配方」！</p>
+                <p class="text-xs text-slate-400">您可以切換上方分區標籤、清空搜尋關鍵字，或點選右上角「重新匯入${DEFAULT_COMMERCIAL_RECIPES.length}款商業配方」！</p>
               </div>
             `
                 : filteredRecipes
@@ -12901,7 +13123,7 @@ window.loadRecipeToLabel = function (recipeId) {
 
 window.restoreCommercialRecipes = function () {
   if (typeof confirm === 'function') {
-    if (!confirm('確定要同步/重新匯入 37 款官方商業配方（鮮果多區、超商區、R&D研發中）嗎？現有自訂配方將會完整保留。')) return;
+    if (!confirm(`確定要同步/重新匯入 ${DEFAULT_COMMERCIAL_RECIPES.length} 款官方商業配方（鮮果多區、超商區、R&D研發中）嗎？現有自訂配方將會完整保留。`)) return;
   }
   const existingIds = new Set(state.savedRecipes.map(r => r.id));
   const missing = DEFAULT_COMMERCIAL_RECIPES.filter(r => !existingIds.has(r.id));
@@ -12915,7 +13137,7 @@ window.restoreCommercialRecipes = function () {
   renderModal();
   render();
   if (typeof alert === 'function') {
-    alert('已成功同步 37 款官方商業配方！');
+    alert(`已成功同步 ${DEFAULT_COMMERCIAL_RECIPES.length} 款官方商業配方！`);
   }
 };
 
