@@ -10220,6 +10220,70 @@ function generateLabelCanvas(scale = 2) {
 }
 
 /**
+ * 行動裝置下載相容層：iOS Safari / LINE 等內建瀏覽器常忽略 <a download>。
+ * 手機優先用系統分享面板（可「儲存影像」到照片/檔案），不支援時改顯示圖片讓使用者長按儲存。
+ */
+function isMobileDevice() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function dataUrlToBlob(dataUrl) {
+  const [head, b64] = dataUrl.split(',');
+  const mime = (head.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream';
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+
+function showMobileSaveOverlay(imgSrc, filename) {
+  const old = document.getElementById('mobile-save-overlay');
+  if (old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = 'mobile-save-overlay';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px;';
+  ov.innerHTML = `
+    <div style="color:#fff;font-size:14px;font-weight:700;text-align:center;line-height:1.5;">長按下方圖片 →「儲存到照片」或「加入照片」</div>
+    <img src="${imgSrc}" alt="${filename}" style="max-width:100%;max-height:70vh;background:#fff;border-radius:8px;-webkit-touch-callout:default;user-select:auto;">
+    <button type="button" style="padding:10px 24px;border-radius:12px;background:#fff;color:#0f172a;font-weight:700;font-size:14px;">關閉</button>`;
+  ov.querySelector('button').onclick = () => ov.remove();
+  ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov);
+}
+
+/**
+ * 依裝置選擇下載方式。必須在使用者點擊的同步流程中呼叫（分享面板需要使用者手勢）。
+ * @returns {boolean} true 表示已用桌面 <a download> 觸發下載
+ */
+function saveBlobCrossDevice(blob, filename, previewSrc) {
+  if (isMobileDevice()) {
+    try {
+      const file = new File([blob], filename, { type: blob.type });
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: filename }).catch(err => {
+          if (err && err.name === 'AbortError') return;
+          showMobileSaveOverlay(previewSrc, filename);
+        });
+        return false;
+      }
+    } catch (e) { /* 進入備援 */ }
+    showMobileSaveOverlay(previewSrc, filename);
+    return false;
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = url;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
+}
+
+/**
  * 匯出並觸發直接下載標籤 PNG 圖片檔案
  * @param {number} scale 1: 螢幕標準, 2: Retina 雙倍高清, 3: 300 DPI 印刷規格
  */
@@ -10238,12 +10302,8 @@ function downloadLabelImage(scale = 2) {
 
   try {
     const dataUrl = canvas.toDataURL('image/png');
-    const link = document.createElement('a');
-    link.download = filename;
-    link.href = dataUrl;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const downloaded = saveBlobCrossDevice(dataUrlToBlob(dataUrl), filename, dataUrl);
+    if (!downloaded) return;
 
     // 回饋動態視覺文字
     const btns = [
@@ -10369,15 +10429,9 @@ function downloadLabelSVG() {
   const filename = `${safeName}_TFDA法規標籤.svg`;
 
   if (typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
-    const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.download = filename;
-    link.href = url;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const blob = new Blob([svgStr], { type: 'image/svg+xml' });
+    const previewSrc = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+    saveBlobCrossDevice(blob, filename, previewSrc);
   }
 }
 
@@ -10388,6 +10442,7 @@ if (typeof window !== 'undefined') {
   window.downloadLabelImage = downloadLabelImage;
   window.generateLabelSVG = generateLabelSVG;
   window.downloadLabelSVG = downloadLabelSVG;
+  window.saveBlobCrossDevice = saveBlobCrossDevice;
   window.getLabelGeneratorHtml = getLabelGeneratorHtml;
   window.getLabelNutrients = getLabelNutrients;
 }
