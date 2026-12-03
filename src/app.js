@@ -3138,6 +3138,8 @@ function renderNavbar() {
     const btn = document.getElementById(`nav-btn-${tab}`);
     if (!btn) return;
     // 「開發中」解鎖前只顯示入口按鈕；解鎖後顯示五個開發中分頁、隱藏入口
+    const lockBtn = document.getElementById('nav-btn-devlock');
+    if (lockBtn) lockBtn.style.display = devUnlocked ? '' : 'none';
     if (tab === 'dev') btn.style.display = devUnlocked ? 'none' : '';
     else if (LOCKED_TABS[tab]) btn.style.display = devUnlocked ? '' : 'none';
     const baseClasses = 'px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm transition-all flex items-center space-x-1 whitespace-nowrap shrink-0';
@@ -3184,6 +3186,13 @@ async function submitTabUnlock(ev) {
   return false;
 }
 
+function lockDevTabs() {
+  try { sessionStorage.removeItem(TAB_UNLOCK_KEY); } catch (e) {}
+  window.__cfruitUnlocked = false;
+  state.activeTab = 'plate';
+  render();
+}
+
 function getTabLockHtml(tab) {
   return `
     <div class="max-w-sm mx-auto mt-10 bg-white rounded-2xl shadow-card border border-slate-200 p-6 text-center space-y-4">
@@ -3201,6 +3210,7 @@ function getTabLockHtml(tab) {
 
 if (typeof window !== 'undefined') {
   window.submitTabUnlock = submitTabUnlock;
+  window.lockDevTabs = lockDevTabs;
   window.isTabUnlocked = isTabUnlocked;
 }
 
