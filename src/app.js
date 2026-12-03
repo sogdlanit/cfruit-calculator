@@ -242,6 +242,37 @@ const SUPPLEMENTARY_INGREDIENTS = {
     },
     tfda_sample_name: '雞蛋布丁'
   },
+  lemon_juice: {
+    id: 'lemon_juice',
+    name: '檸檬汁',
+    english_name: 'Lemon Juice',
+    category: '調味原料',
+    emoji: '🍋',
+    themeColor: 'yellow',
+    default_grams: 10, // 以克輸入，不設份量單位
+    gi_level: 'low',
+    gi_value: 20,
+    tags: ['現榨原汁', '極低糖', '酸味調和'],
+    description: '現榨檸檬原汁，提供酸香與維生素 C，用於平衡配方甜度並抑制果泥褐變。',
+    nutrition_per_100g: {
+      calories: 30.0,
+      water: 91.7,
+      protein: 0.5,
+      fat: 0.4,
+      carbohydrates: 7.0,
+      sugar: 1.2,
+      dietary_fiber: 0.2,
+      vitamin_c: 40.8,
+      potassium: 123.0,
+      magnesium: 9.0,
+      calcium: 11.0,
+      sodium: 1.0,
+      saturated_fat: 0.1,
+      trans_fat: 0.0
+    },
+    tfda_url: 'https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=1&id=23',
+    tfda_sample_name: '檸檬汁平均值 (D38003)'
+  },
   sugar: {
     id: 'sugar',
     name: '糖/糖漿',
@@ -506,8 +537,13 @@ const DEFAULT_COMMERCIAL_RECIPES = [
     "plateItems": [
       {
         "fruitId": "beetroot",
-        "grams": 30,
-        "storageType": "fresh"
+        "grams": 10,
+        "storageType": "frozen"
+      },
+      {
+        "fruitId": "beetroot",
+        "grams": 20,
+        "storageType": "frozen"
       },
       {
         "fruitId": "apple_fuji",
@@ -520,7 +556,7 @@ const DEFAULT_COMMERCIAL_RECIPES = [
         "storageType": "fresh"
       },
       {
-        "fruitId": "lemon",
+        "fruitId": "lemon_juice",
         "grams": 1,
         "storageType": "fresh"
       }
@@ -1579,6 +1615,18 @@ if (!savedRecipes || !Array.isArray(savedRecipes) || savedRecipes.length === 0) 
   if (missing.length > 0) {
     savedRecipes = [...savedRecipes, ...JSON.parse(JSON.stringify(missing))];
     setStoredJSON(RECIPES_KEY, savedRecipes);
+  }
+  // 遷移：紅果昔舊版（甜菜根 30g 一列、檸檬果肉）未經使用者修改者，更新為冷凍甜菜根 10g + 紅菜頭 20g、檸檬汁 1g
+  const redIdx = savedRecipes.findIndex(r => r && r.id === 'recipe_xgd_06');
+  const redOld = redIdx >= 0 ? savedRecipes[redIdx] : null;
+  if (redOld && Array.isArray(redOld.plateItems)
+      && redOld.plateItems.some(i => i.fruitId === 'beetroot' && Number(i.grams) === 30)
+      && redOld.plateItems.some(i => i.fruitId === 'lemon' && Number(i.grams) === 1)) {
+    const redNew = DEFAULT_COMMERCIAL_RECIPES.find(r => r.id === 'recipe_xgd_06');
+    if (redNew) {
+      savedRecipes[redIdx] = JSON.parse(JSON.stringify(redNew));
+      setStoredJSON(RECIPES_KEY, savedRecipes);
+    }
   }
 }
 
@@ -8529,7 +8577,7 @@ function getPlateHtml() {
           </div>
         ` : filteredPaletteItems.map(f => {
           const inPlate = state.plateItems.some(it => it.fruitId === f.id);
-          const defaultGrams = f.serving_unit?.grams || 100;
+          const defaultGrams = f.default_grams || f.serving_unit?.grams || 100;
           return `
             <div
               id="palette-item-${f.id}"
@@ -10895,7 +10943,7 @@ function renderCatalogCardsHtml() {
               <button onclick="openDetailModal('${fruit.id}')" class="flex-1 py-1.5 px-2.5 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-600 transition flex items-center justify-center space-x-1">
                 <span>查看詳情</span>
               </button>
-              <button onclick="addToPlate('${fruit.id}', ${fruit.serving_unit?.grams || 100})" class="py-1.5 px-3 rounded-xl text-xs font-semibold flex items-center space-x-1 transition shadow-xs ${
+              <button onclick="addToPlate('${fruit.id}', ${fruit.default_grams || fruit.serving_unit?.grams || 100})" class="py-1.5 px-3 rounded-xl text-xs font-semibold flex items-center space-x-1 transition shadow-xs ${
             inPlate ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20'
           }">
                 <span>${inPlate ? '再加一份' : '+ 加到搭配'}</span>
@@ -12020,7 +12068,7 @@ window.handlePlateDrop = function (e) {
   }
   if (fruitId) {
     const fruit = getFruit(fruitId);
-    const grams = fruit?.serving_unit?.grams || 100;
+    const grams = fruit?.default_grams || fruit?.serving_unit?.grams || 100;
     window.addToPlate(fruitId, grams);
   }
 };
@@ -12073,7 +12121,7 @@ window.handleRowDrop = function (e, targetIndex) {
   // 若從水果庫直接拖至指定列位插入
   if (data && data.type === 'addFruit') {
     const fruit = getFruit(data.fruitId);
-    const grams = fruit?.serving_unit?.grams || 100;
+    const grams = fruit?.default_grams || fruit?.serving_unit?.grams || 100;
     state.plateItems.splice(targetIndex, 0, { fruitId: data.fruitId, grams });
     syncLabelWeightWithPlate();
     render();
@@ -12428,7 +12476,7 @@ window.toggleFavoritePinTop = function () {
 window.openDetailModal = function (fruitId) {
   const fruit = getFruit(fruitId);
   state.modalFruit = fruit;
-  state.modalGrams = fruit.serving_unit?.grams || 100;
+  state.modalGrams = fruit.default_grams || fruit.serving_unit?.grams || 100;
   renderModal();
 };
 
