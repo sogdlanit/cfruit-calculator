@@ -10862,6 +10862,8 @@ function getLabelGeneratorHtml() {
             `}
           </div>
 
+          ${isTabUnlocked('dev') ? `
+          <!-- 快速套用模板與包裝規格：僅在解鎖「開發中」時顯示 -->
           <!-- Preset Templates -->
           <div class="bg-white rounded-3xl p-6 shadow-soft border border-slate-200/60 space-y-4">
             <h3 class="text-sm font-bold text-slate-800 flex items-center space-x-1.5">
@@ -10996,6 +10998,7 @@ function getLabelGeneratorHtml() {
               <span class="text-slate-400">符合食藥署淨重與份量對照規範</span>
             </div>
           </div>
+          ` : ''}
 
           <!-- Format & Voluntary Nutrients -->
           <div class="bg-white rounded-3xl p-6 shadow-soft border border-slate-200/60 space-y-4">
