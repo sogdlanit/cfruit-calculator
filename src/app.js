@@ -10001,17 +10001,23 @@ function getLabelNutrients() {
     base100g.calories = (p * 4) + (f * 9) + (effectiveCarb * 4) + (fiber * 2);
   }
 
-  // 計算每份數值
-  const servingRatio = (cfg.servingSize || 100) / 100;
+  // 零標示：依《包裝食品營養標示應遵行事項》，以每 100 公克含量判定，
+  // 飽和脂肪 ≤ 0.1 g、反式脂肪 ≤ 0.3 g 得以「0」標示
+  if ((base100g.saturated_fat || 0) <= 0.1) base100g.saturated_fat = 0;
+  if ((base100g.trans_fat || 0) <= 0.3) base100g.trans_fat = 0;
+
+  // 每 100 公克先修約到小數一位（即標示值），每份 = 標示的每 100g 值 × 份量 / 100，
+  // 確保任何人用標示上的每 100g 數值換算總重都對得上每份數值
+  Object.keys(base100g).forEach((k) => {
+    base100g[k] = Math.round((Number(base100g[k]) || 0) * 10) / 10;
+  });
+  const servingG = Number(cfg.servingSize) || 100;
   const perServing = {};
   Object.keys(base100g).forEach((k) => {
-    perServing[k] = base100g[k] * servingRatio;
+    // 以整數運算避免浮點誤差（例 1.5 × 1.9 = 2.8499… 被捨成 2.8）
+    const tenths = Math.round(base100g[k] * 10);
+    perServing[k] = Math.round((tenths * servingG) / 100 + 1e-9) / 10;
   });
-
-  // 零標示：依《包裝食品營養標示應遵行事項》，以每 100 公克含量判定，
-  // 飽和脂肪 ≤ 0.1 g、反式脂肪 ≤ 0.3 g 得以「0」標示；每份與每 100 公克同步，避免兩欄不一致
-  if ((base100g.saturated_fat || 0) <= 0.1) { base100g.saturated_fat = 0; perServing.saturated_fat = 0; }
-  if ((base100g.trans_fat || 0) <= 0.3) { base100g.trans_fat = 0; perServing.trans_fat = 0; }
 
   return { base100g, perServing };
 }
