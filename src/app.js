@@ -2996,14 +2996,7 @@ function fmtTFDANut(val, type) {
   const num = Number(val) || 0;
   if (num < 0) return '0.0';
 
-  // 1. 反式脂肪零標示條件：依食藥署規定，每100g中總脂肪不超過1g或反式脂肪不超過0.3g，得以 0.0 標示
-  if (type === 'trans_fat') {
-    return num <= 0.3 ? '0.0' : (Math.round(num * 10) / 10).toFixed(1);
-  }
-  // 2. 飽和脂肪零標示條件：每100g中飽和脂肪不超過0.1g，得以 0.0 標示
-  if (type === 'saturated_fat') {
-    return num < 0.1 ? '0.0' : (Math.round(num * 10) / 10).toFixed(1);
-  }
+  // 2. 飽和脂肪／反式脂肪零標示改在 getLabelNutrients 依每 100g 判定，此處只做四捨五入
   // 3. 鈉：依規定統一格式化至小數點後一位
   if (type === 'sodium') {
     return num < 0.05 ? '0.0' : (Math.round(num * 10) / 10).toFixed(1);
@@ -9952,7 +9945,17 @@ function getLabelNutrients() {
   let base100g = {};
 
   if (cfg.sourceType === 'plate') {
-    const totals = calcTotals();
+    // 標籤用未修約原始加總，避免逐項先修約到 0.1 造成小數值（如飽和脂肪）累積誤差
+    const keys = ['calories', 'protein', 'fat', 'saturated_fat', 'trans_fat', 'carbohydrates', 'sugar', 'sodium', 'dietary_fiber', 'vitamin_c', 'potassium'];
+    const totals = { weight: 0 };
+    keys.forEach(k => { totals[k] = 0; });
+    (state.plateItems || []).forEach(item => {
+      const fruit = getFruit(item.fruitId);
+      if (!fruit || !fruit.nutrition_per_100g) return;
+      const g = Number(item.grams) || 0;
+      totals.weight += g;
+      keys.forEach(k => { totals[k] += (Number(fruit.nutrition_per_100g[k]) || 0) * g / 100; });
+    });
     const w = totals.weight || 100;
     // 計算每 100g 平均值 (衛福部食藥署資料庫加權)
     base100g = {
@@ -9998,11 +10001,22 @@ function getLabelNutrients() {
     base100g.calories = (p * 4) + (f * 9) + (effectiveCarb * 4) + (fiber * 2);
   }
 
-  // 計算每份數值
-  const servingRatio = (cfg.servingSize || 100) / 100;
+  // 零標示：依《包裝食品營養標示應遵行事項》，以每 100 公克含量判定，
+  // 飽和脂肪 ≤ 0.1 g、反式脂肪 ≤ 0.3 g 得以「0」標示
+  if ((base100g.saturated_fat || 0) <= 0.1) base100g.saturated_fat = 0;
+  if ((base100g.trans_fat || 0) <= 0.3) base100g.trans_fat = 0;
+
+  // 每 100 公克先修約到小數一位（即標示值），每份 = 標示的每 100g 值 × 份量 / 100，
+  // 確保任何人用標示上的每 100g 數值換算總重都對得上每份數值
+  Object.keys(base100g).forEach((k) => {
+    base100g[k] = Math.round((Number(base100g[k]) || 0) * 10) / 10;
+  });
+  const servingG = Number(cfg.servingSize) || 100;
   const perServing = {};
   Object.keys(base100g).forEach((k) => {
-    perServing[k] = base100g[k] * servingRatio;
+    // 以整數運算避免浮點誤差（例 1.5 × 1.9 = 2.8499… 被捨成 2.8）
+    const tenths = Math.round(base100g[k] * 10);
+    perServing[k] = Math.round((tenths * servingG) / 100 + 1e-9) / 10;
   });
 
   return { base100g, perServing };
