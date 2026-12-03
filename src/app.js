@@ -3152,6 +3152,8 @@ function renderNavbar() {
     // 「開發中」解鎖前只顯示入口按鈕；解鎖後顯示五個開發中分頁、隱藏入口
     const lockBtn = document.getElementById('nav-btn-devlock');
     if (lockBtn) lockBtn.style.display = devUnlocked ? '' : 'none';
+    const backupBtn = document.getElementById('backup-modal-btn');
+    if (backupBtn) backupBtn.style.display = devUnlocked ? '' : 'none';
     if (tab === 'dev') btn.style.display = devUnlocked ? 'none' : '';
     else if (LOCKED_TABS[tab]) btn.style.display = devUnlocked ? '' : 'none';
     const baseClasses = 'px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm transition-all flex items-center space-x-1 whitespace-nowrap shrink-0';
@@ -3201,6 +3203,8 @@ async function submitTabUnlock(ev) {
 function lockDevTabs() {
   try { sessionStorage.removeItem(TAB_UNLOCK_KEY); } catch (e) {}
   window.__cfruitUnlocked = false;
+  const bm = document.getElementById('backup-modal-container');
+  if (bm) bm.innerHTML = '';
   state.activeTab = 'label';
   render();
 }
@@ -14195,6 +14199,7 @@ window.handleSeasonSearch = function(term) {
 // ==========================================
 
 window.openBackupModal = function() {
+  if (!isTabUnlocked('dev')) { switchTab('dev'); return; } // 全站備份／還原僅限開發中解鎖後使用
   const container = document.getElementById('backup-modal-container');
   if (!container) return;
 
