@@ -2756,12 +2756,13 @@ const state = {
     servingSize: 240,      // 每一份量 (g，自動同步目前總重)
     servingsPerPkg: 1,     // 本包裝含 (份)
     labelFormat: 'dual',   // 'dual' (每份 + 每100g) 或 'percent' (每份 + 每日參考值百分比)
-    calorieMethod: 'database', // 'database' (TFDA資料庫實測加權) 或 'factor' (法定 4-9-4 係數換算)
+    calorieMethod: 'factor', // 'database' (TFDA資料庫實測加權) 或 'factor' (法定 4-9-4 係數換算，預設)
     sourceType: 'plate',   // 'plate' (使用拼盤配比) 或 'single' (指定單一水果)
     singleFruitId: 'guava_pearl',
     includeFiber: true,    // 標示膳食纖維
-    includeVitaminC: true, // 標示維生素 C
-    includePotassium: false, // 標示鉀
+    includeVitaminC: false, // 標示維生素 C（預設不標）
+    includePotassium: false, // 標示鉀（預設不標）
+    labelDefaultsV2: true,
     autoSyncWeight: true,  // 自動隨左側水果總重更新每一份量
   },
   fruitCosts: (savedState && savedState.fruitCosts) || {},
@@ -3101,6 +3102,14 @@ function preserveScrollAndFocus(fn) {
   } finally {
     isPreservingScroll = false;
   }
+}
+
+// 標籤預設值改版（2026-12）：法定 4-9-4、維生素C／鉀預設不標示；舊存檔套用一次
+if (state.labelConfig && !state.labelConfig.labelDefaultsV2) {
+  state.labelConfig.calorieMethod = 'factor';
+  state.labelConfig.includeVitaminC = false;
+  state.labelConfig.includePotassium = false;
+  state.labelConfig.labelDefaultsV2 = true;
 }
 
 function render() {
@@ -10551,8 +10560,6 @@ function applySavedRecipeToLabel(recipeId) {
     if (r.labelConfig.servingsPerPkg) state.labelConfig.servingsPerPkg = r.labelConfig.servingsPerPkg;
     if (r.labelConfig.labelFormat) state.labelConfig.labelFormat = r.labelConfig.labelFormat;
     if (r.labelConfig.includeFiber !== undefined) state.labelConfig.includeFiber = r.labelConfig.includeFiber;
-    if (r.labelConfig.includeVitaminC !== undefined) state.labelConfig.includeVitaminC = r.labelConfig.includeVitaminC;
-    if (r.labelConfig.includePotassium !== undefined) state.labelConfig.includePotassium = r.labelConfig.includePotassium;
   }
 
   if (r.fruitCosts) state.fruitCosts = JSON.parse(JSON.stringify(r.fruitCosts));
@@ -13296,7 +13303,12 @@ window.loadRecipe = function (recipeId) {
   if (!r) return;
   state.plateItems = JSON.parse(JSON.stringify(r.plateItems));
   if (r.labelConfig) {
+    // 熱量算法與維生素C／鉀勾選屬使用者全域偏好，不隨配方覆蓋
+    const keep = state.labelConfig || {};
     state.labelConfig = JSON.parse(JSON.stringify(r.labelConfig));
+    ['calorieMethod', 'includeVitaminC', 'includePotassium', 'labelDefaultsV2'].forEach(k => {
+      if (keep[k] !== undefined) state.labelConfig[k] = keep[k];
+    });
   }
   if (r.fruitCosts) {
     state.fruitCosts = JSON.parse(JSON.stringify(r.fruitCosts));
