@@ -399,7 +399,7 @@ const DEFAULT_COMMERCIAL_RECIPES = [
       },
       {
         "fruitId": "cranberry",
-        "grams": 14,
+        "grams": 13,
         "storageType": "fresh"
       },
       {
@@ -414,10 +414,10 @@ const DEFAULT_COMMERCIAL_RECIPES = [
       }
     ],
     "createdAt": "2026/09/19",
-    "totalWeight": 161,
+    "totalWeight": 160,
     "labelConfig": {
       "productName": "野莓",
-      "servingSize": 161,
+      "servingSize": 160,
       "servingsPerPkg": 1,
       "labelFormat": "dual",
       "includeFiber": true,
@@ -425,7 +425,7 @@ const DEFAULT_COMMERCIAL_RECIPES = [
       "includePotassium": true,
       "sourceType": "plate"
     },
-    "totalCalories": 79.8
+    "totalCalories": 73.9
   },
   {
     "id": "recipe_xgd_03",
@@ -583,7 +583,7 @@ const DEFAULT_COMMERCIAL_RECIPES = [
       },
       {
         "fruitId": "pineapple",
-        "grams": 80,
+        "grams": 79,
         "storageType": "fresh"
       },
       {
@@ -593,10 +593,10 @@ const DEFAULT_COMMERCIAL_RECIPES = [
       }
     ],
     "createdAt": "2026/09/19",
-    "totalWeight": 171,
+    "totalWeight": 170,
     "labelConfig": {
       "productName": "紅果昔",
-      "servingSize": 171,
+      "servingSize": 170,
       "servingsPerPkg": 1,
       "labelFormat": "dual",
       "includeFiber": true,
@@ -604,7 +604,7 @@ const DEFAULT_COMMERCIAL_RECIPES = [
       "includePotassium": true,
       "sourceType": "plate"
     },
-    "totalCalories": 85.0
+    "totalCalories": 77.9
   },
   {
     "id": "recipe_xgd_07",
@@ -1941,21 +1941,28 @@ if (!savedRecipes || !Array.isArray(savedRecipes) || savedRecipes.length === 0) 
     savedRecipes = [...savedRecipes, ...JSON.parse(JSON.stringify(missing))];
     setStoredJSON(RECIPES_KEY, savedRecipes);
   }
-  // 遷移：紅果昔舊預設版本（未經使用者修改者）更新為冷凍甜菜根 10g + 冷凍紅蘿蔔 20g、檸檬汁 1g
-  const redIdx = savedRecipes.findIndex(r => r && r.id === 'recipe_xgd_06');
-  const redOld = redIdx >= 0 ? savedRecipes[redIdx] : null;
-  const redSig = (items) => items.map(i => `${i.fruitId}:${Number(i.grams)}`).sort().join('|');
-  const RED_OLD_SIGS = [
-    'apple_fuji:60|beetroot:30|lemon:1|pineapple:80',
-    'apple_fuji:60|beetroot:10|beetroot:20|lemon_juice:1|pineapple:80'
-  ];
-  if (redOld && Array.isArray(redOld.plateItems) && RED_OLD_SIGS.includes(redSig(redOld.plateItems))) {
-    const redNew = DEFAULT_COMMERCIAL_RECIPES.find(r => r.id === 'recipe_xgd_06');
-    if (redNew) {
-      savedRecipes[redIdx] = JSON.parse(JSON.stringify(redNew));
-      setStoredJSON(RECIPES_KEY, savedRecipes);
+  // 遷移：官方配方的舊預設版本（未經使用者修改者）自動更新為目前版本
+  const recipeSig = (items) => items.map(i => `${i.fruitId}:${Number(i.grams)}`).sort().join('|');
+  const OLD_DEFAULT_SIGS = {
+    recipe_xgd_06: [ // 紅果昔
+      'apple_fuji:60|beetroot:30|lemon:1|pineapple:80',
+      'apple_fuji:60|beetroot:10|beetroot:20|lemon_juice:1|pineapple:80',
+      'apple_fuji:60|beetroot:10|carrot:20|lemon_juice:1|pineapple:80'
+    ],
+    recipe_xgd_02: [ // 野莓
+      'apple_fuji:60|blueberry:7|cranberry:14|pineapple:55|strawberry:25'
+    ]
+  };
+  let migrated = false;
+  Object.entries(OLD_DEFAULT_SIGS).forEach(([rid, sigs]) => {
+    const idx = savedRecipes.findIndex(r => r && r.id === rid);
+    const cur = idx >= 0 ? savedRecipes[idx] : null;
+    if (cur && Array.isArray(cur.plateItems) && sigs.includes(recipeSig(cur.plateItems))) {
+      const next = DEFAULT_COMMERCIAL_RECIPES.find(r => r.id === rid);
+      if (next) { savedRecipes[idx] = JSON.parse(JSON.stringify(next)); migrated = true; }
     }
-  }
+  });
+  if (migrated) setStoredJSON(RECIPES_KEY, savedRecipes);
 }
 
 const savedFavorites = getStoredJSON(FAVORITES_KEY, (savedState && savedState.favorites) || ['guava_pearl', 'guava_red', 'apple_fuji']);
