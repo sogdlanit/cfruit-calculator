@@ -2768,7 +2768,8 @@ const state = {
   fruitCosts: (savedState && savedState.fruitCosts) || {},
   costConfig: (savedState && savedState.costConfig) || {
     packagingCost: 5,        // 包材耗材成本 (元/盒)
-    laborCost: 0,            // 人工處理/加工成本 (元/盒)
+    laborCost: 8,            // 人工處理/加工成本 (元/盒，預設 8)
+    laborDefaultV2: true,
     sellingPrice: 80,        // 預計販售價格 (元/盒)
     targetMargin: 50,        // 目標毛利率 (%)
   },
@@ -3095,6 +3096,16 @@ function preserveScrollAndFocus(fn) {
     isPreservingScroll = false;
   }
 }
+
+// 人工處理費預設改為 8 元（2026-12）：舊存檔／舊配方為 0 者套用一次
+function normalizeCostConfig(c) {
+  if (c && !c.laborDefaultV2) {
+    if (!Number(c.laborCost)) c.laborCost = 8;
+    c.laborDefaultV2 = true;
+  }
+  return c;
+}
+normalizeCostConfig(state.costConfig);
 
 // 標籤預設值改版（2026-12）：法定 4-9-4、維生素C／鉀預設不標示；舊存檔套用一次
 if (state.labelConfig && !state.labelConfig.labelDefaultsV2) {
@@ -3437,7 +3448,7 @@ function getFruitCostConfig(fruitId, storageType = 'fresh') {
 function calcPlateCosts() {
   const cfg = state.costConfig || {
     packagingCost: 5,
-    laborCost: 0,
+    laborCost: 8,
     sellingPrice: 80,
     targetMargin: 50,
   };
@@ -5304,7 +5315,7 @@ function calcFruitProcurementSignal(fruitId, currentPrice) {
  */
 function calcMarginStressTest(fruitId, simPrice, customYieldRate) {
   const baseline = calcPlateCosts();
-  const cfg = state.costConfig || { packagingCost: 5, laborCost: 0, sellingPrice: 80, targetMargin: 50 };
+  const cfg = state.costConfig || { packagingCost: 5, laborCost: 8, sellingPrice: 80, targetMargin: 50 };
   const sellingPrice = Math.max(1, Number(cfg.sellingPrice) || 80);
   const fruit = getFruit(fruitId);
 
@@ -8333,7 +8344,7 @@ function renderCostLiveCalculatorHtml() {
   const costs = calcPlateCosts();
   const cfg = state.costConfig || {
     packagingCost: 5,
-    laborCost: 0,
+    laborCost: 8,
     sellingPrice: 80,
     targetMargin: 50,
   };
@@ -8580,7 +8591,7 @@ function getPlateCostViewHtml() {
   const costs = calcPlateCosts();
   const cfg = state.costConfig || {
     packagingCost: 5,
-    laborCost: 0,
+    laborCost: 8,
     sellingPrice: 80,
     targetMargin: 50,
   };
@@ -10573,7 +10584,7 @@ function applySavedRecipeToLabel(recipeId) {
   }
 
   if (r.fruitCosts) state.fruitCosts = JSON.parse(JSON.stringify(r.fruitCosts));
-  if (r.costConfig) state.costConfig = JSON.parse(JSON.stringify(r.costConfig));
+  if (r.costConfig) state.costConfig = normalizeCostConfig(JSON.parse(JSON.stringify(r.costConfig)));
 
   autoSaveCurrentState();
   renderTabContent();
@@ -12452,7 +12463,7 @@ window.updateCostConfig = function (field, val) {
   if (!state.costConfig) {
     state.costConfig = {
       packagingCost: 5,
-      laborCost: 0,
+      laborCost: 8,
       sellingPrice: 80,
       targetMargin: 50,
     };
@@ -13327,7 +13338,7 @@ window.loadRecipe = function (recipeId) {
     state.fruitCosts = JSON.parse(JSON.stringify(r.fruitCosts));
   }
   if (r.costConfig) {
-    state.costConfig = JSON.parse(JSON.stringify(r.costConfig));
+    state.costConfig = normalizeCostConfig(JSON.parse(JSON.stringify(r.costConfig)));
   }
   syncLabelWeightWithPlate();
   state.recipesModalOpen = false;
