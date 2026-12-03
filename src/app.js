@@ -249,7 +249,7 @@ const SUPPLEMENTARY_INGREDIENTS = {
     category: '調味原料',
     emoji: '🍋',
     themeColor: 'yellow',
-    serving_unit: { name: '大匙', grams: 15 },
+    default_grams: 10, // 以克輸入，不設份量單位
     gi_level: 'low',
     gi_value: 20,
     tags: ['現榨原汁', '極低糖', '酸味調和'],
@@ -8560,7 +8560,7 @@ function getPlateHtml() {
           </div>
         ` : filteredPaletteItems.map(f => {
           const inPlate = state.plateItems.some(it => it.fruitId === f.id);
-          const defaultGrams = f.serving_unit?.grams || 100;
+          const defaultGrams = f.default_grams || f.serving_unit?.grams || 100;
           return `
             <div
               id="palette-item-${f.id}"
@@ -10926,7 +10926,7 @@ function renderCatalogCardsHtml() {
               <button onclick="openDetailModal('${fruit.id}')" class="flex-1 py-1.5 px-2.5 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-600 transition flex items-center justify-center space-x-1">
                 <span>查看詳情</span>
               </button>
-              <button onclick="addToPlate('${fruit.id}', ${fruit.serving_unit?.grams || 100})" class="py-1.5 px-3 rounded-xl text-xs font-semibold flex items-center space-x-1 transition shadow-xs ${
+              <button onclick="addToPlate('${fruit.id}', ${fruit.default_grams || fruit.serving_unit?.grams || 100})" class="py-1.5 px-3 rounded-xl text-xs font-semibold flex items-center space-x-1 transition shadow-xs ${
             inPlate ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20'
           }">
                 <span>${inPlate ? '再加一份' : '+ 加到搭配'}</span>
@@ -12051,7 +12051,7 @@ window.handlePlateDrop = function (e) {
   }
   if (fruitId) {
     const fruit = getFruit(fruitId);
-    const grams = fruit?.serving_unit?.grams || 100;
+    const grams = fruit?.default_grams || fruit?.serving_unit?.grams || 100;
     window.addToPlate(fruitId, grams);
   }
 };
@@ -12104,7 +12104,7 @@ window.handleRowDrop = function (e, targetIndex) {
   // 若從水果庫直接拖至指定列位插入
   if (data && data.type === 'addFruit') {
     const fruit = getFruit(data.fruitId);
-    const grams = fruit?.serving_unit?.grams || 100;
+    const grams = fruit?.default_grams || fruit?.serving_unit?.grams || 100;
     state.plateItems.splice(targetIndex, 0, { fruitId: data.fruitId, grams });
     syncLabelWeightWithPlate();
     render();
@@ -12459,7 +12459,7 @@ window.toggleFavoritePinTop = function () {
 window.openDetailModal = function (fruitId) {
   const fruit = getFruit(fruitId);
   state.modalFruit = fruit;
-  state.modalGrams = fruit.serving_unit?.grams || 100;
+  state.modalGrams = fruit.default_grams || fruit.serving_unit?.grams || 100;
   renderModal();
 };
 
