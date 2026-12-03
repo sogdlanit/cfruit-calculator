@@ -242,6 +242,37 @@ const SUPPLEMENTARY_INGREDIENTS = {
     },
     tfda_sample_name: '雞蛋布丁'
   },
+  carrot: {
+    id: 'carrot',
+    name: '紅蘿蔔',
+    english_name: 'Carrot',
+    category: '根莖蔬果',
+    emoji: '🥕',
+    themeColor: 'orange',
+    serving_unit: { name: '根 (中)', grams: 150 },
+    gi_level: 'low',
+    gi_value: 39,
+    tags: ['β-胡蘿蔔素', '高纖維', '天然橘紅色'],
+    description: '又稱胡蘿蔔、紅菜頭，富含 β-胡蘿蔔素與膳食纖維，為果菜汁常見基底。',
+    nutrition_per_100g: {
+      calories: 34.0,
+      water: 89.3,
+      protein: 1.1,
+      fat: 0.1,
+      carbohydrates: 8.9,
+      sugar: 6.3,
+      dietary_fiber: 2.6,
+      vitamin_c: 5.4,
+      potassium: 198.0,
+      magnesium: 11.0,
+      calcium: 27.0,
+      sodium: 89.0,
+      saturated_fat: 0.0,
+      trans_fat: 0.0
+    },
+    tfda_url: 'https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=1&id=45',
+    tfda_sample_name: '胡蘿蔔平均值 (E02001)'
+  },
   lemon_juice: {
     id: 'lemon_juice',
     name: '檸檬汁',
@@ -541,7 +572,7 @@ const DEFAULT_COMMERCIAL_RECIPES = [
         "storageType": "frozen"
       },
       {
-        "fruitId": "beetroot",
+        "fruitId": "carrot",
         "grams": 20,
         "storageType": "frozen"
       },
@@ -573,7 +604,7 @@ const DEFAULT_COMMERCIAL_RECIPES = [
       "includePotassium": true,
       "sourceType": "plate"
     },
-    "totalCalories": 86.8
+    "totalCalories": 85.0
   },
   {
     "id": "recipe_xgd_07",
@@ -1616,12 +1647,15 @@ if (!savedRecipes || !Array.isArray(savedRecipes) || savedRecipes.length === 0) 
     savedRecipes = [...savedRecipes, ...JSON.parse(JSON.stringify(missing))];
     setStoredJSON(RECIPES_KEY, savedRecipes);
   }
-  // 遷移：紅果昔舊版（甜菜根 30g 一列、檸檬果肉）未經使用者修改者，更新為冷凍甜菜根 10g + 紅菜頭 20g、檸檬汁 1g
+  // 遷移：紅果昔舊預設版本（未經使用者修改者）更新為冷凍甜菜根 10g + 冷凍紅蘿蔔 20g、檸檬汁 1g
   const redIdx = savedRecipes.findIndex(r => r && r.id === 'recipe_xgd_06');
   const redOld = redIdx >= 0 ? savedRecipes[redIdx] : null;
-  if (redOld && Array.isArray(redOld.plateItems)
-      && redOld.plateItems.some(i => i.fruitId === 'beetroot' && Number(i.grams) === 30)
-      && redOld.plateItems.some(i => i.fruitId === 'lemon' && Number(i.grams) === 1)) {
+  const redSig = (items) => items.map(i => `${i.fruitId}:${Number(i.grams)}`).sort().join('|');
+  const RED_OLD_SIGS = [
+    'apple_fuji:60|beetroot:30|lemon:1|pineapple:80',
+    'apple_fuji:60|beetroot:10|beetroot:20|lemon_juice:1|pineapple:80'
+  ];
+  if (redOld && Array.isArray(redOld.plateItems) && RED_OLD_SIGS.includes(redSig(redOld.plateItems))) {
     const redNew = DEFAULT_COMMERCIAL_RECIPES.find(r => r.id === 'recipe_xgd_06');
     if (redNew) {
       savedRecipes[redIdx] = JSON.parse(JSON.stringify(redNew));
