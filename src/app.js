@@ -3143,13 +3143,71 @@ function renderNavbar() {
   });
 }
 
+// ==========================================
+// 分頁密碼鎖：僅存密碼 SHA-256 雜湊；解鎖狀態存 sessionStorage（關閉瀏覽器分頁後需重新輸入）
+// 注意：純前端防護，可擋一般使用者，無法防懂技術者讀取原始碼中的資料。
+// ==========================================
+const LOCKED_TABS = { cost: '💰 原料成本庫', inventory: '📈 價格波動庫', season: '🗓️ 產季指南', catalog: '📖 水果百科', comparison: '⚖️ 雙果 PK' };
+const TAB_LOCK_HASH = '8c55ff95a660f37cb05e644e7691e6c66593f453cb2cbaa4d64aa59b40ae8032';
+const TAB_UNLOCK_KEY = 'cfruit_tab_unlocked_v1';
+
+function isTabUnlocked(tab) {
+  if (!LOCKED_TABS[tab]) return true;
+  if (window.__cfruitUnlocked) return true;
+  try { return sessionStorage.getItem(TAB_UNLOCK_KEY) === TAB_LOCK_HASH; } catch (e) { return false; }
+}
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function submitTabUnlock(ev) {
+  if (ev) ev.preventDefault();
+  const input = document.getElementById('tab-lock-input');
+  const msg = document.getElementById('tab-lock-msg');
+  const hash = await sha256Hex(((input && input.value) || '').trim());
+  if (hash === TAB_LOCK_HASH) {
+    try { sessionStorage.setItem(TAB_UNLOCK_KEY, hash); } catch (e) {}
+    window.__cfruitUnlocked = true;
+    render();
+  } else {
+    if (msg) msg.textContent = '密碼錯誤，請再試一次';
+    if (input) { input.value = ''; input.focus(); }
+  }
+  return false;
+}
+
+function getTabLockHtml(tab) {
+  return `
+    <div class="max-w-sm mx-auto mt-10 bg-white rounded-2xl shadow-card border border-slate-200 p-6 text-center space-y-4">
+      <div class="text-4xl">🔒</div>
+      <h2 class="text-lg font-extrabold text-slate-800">${LOCKED_TABS[tab]}</h2>
+      <p class="text-xs text-slate-500">此分頁需輸入密碼才能查看</p>
+      <form onsubmit="return submitTabUnlock(event)" class="space-y-3">
+        <input id="tab-lock-input" type="password" autocomplete="off" autocapitalize="characters" placeholder="請輸入密碼"
+          class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-base text-center focus:border-emerald-500 focus:outline-hidden" />
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">解鎖</button>
+      </form>
+      <p id="tab-lock-msg" class="text-xs font-bold text-red-600 min-h-4"></p>
+    </div>`;
+}
+
+if (typeof window !== 'undefined') {
+  window.submitTabUnlock = submitTabUnlock;
+  window.isTabUnlocked = isTabUnlocked;
+}
+
 // 頁籤內容渲染
 function renderTabContent() {
   preserveScrollAndFocus(() => {
     const container = document.getElementById('main-content');
     if (!container) return;
 
-    if (state.activeTab === 'plate') {
+    if (!isTabUnlocked(state.activeTab)) {
+      container.innerHTML = getTabLockHtml(state.activeTab);
+      setTimeout(() => { const i = document.getElementById('tab-lock-input'); if (i) i.focus(); }, 50);
+    } else if (state.activeTab === 'plate') {
       container.innerHTML = getPlateHtml();
       attachPlateEvents();
     } else if (state.activeTab === 'cost') {
