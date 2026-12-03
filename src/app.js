@@ -2996,7 +2996,6 @@ function fmtTFDANut(val, type) {
   const num = Number(val) || 0;
   if (num < 0) return '0.0';
 
-  // 2. 飽和脂肪／反式脂肪零標示改在 getLabelNutrients 依每 100g 判定，此處只做四捨五入
   // 3. 鈉：依規定統一格式化至小數點後一位
   if (type === 'sodium') {
     return num < 0.05 ? '0.0' : (Math.round(num * 10) / 10).toFixed(1);
@@ -10001,10 +10000,7 @@ function getLabelNutrients() {
     base100g.calories = (p * 4) + (f * 9) + (effectiveCarb * 4) + (fiber * 2);
   }
 
-  // 零標示：依《包裝食品營養標示應遵行事項》，以每 100 公克含量判定，
-  // 飽和脂肪 ≤ 0.1 g、反式脂肪 ≤ 0.3 g 得以「0」標示
-  if ((base100g.saturated_fat || 0) <= 0.1) base100g.saturated_fat = 0;
-  if ((base100g.trans_fat || 0) <= 0.3) base100g.trans_fat = 0;
+  // 飽和脂肪／反式脂肪照實四捨五入標示，不套用法規「得以 0 標示」（使用者 2026-12-04 指定）
 
   // 每 100 公克先修約到小數一位（即標示值），每份 = 標示的每 100g 值 × 份量 / 100，
   // 確保任何人用標示上的每 100g 數值換算總重都對得上每份數值
