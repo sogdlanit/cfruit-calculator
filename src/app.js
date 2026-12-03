@@ -2768,7 +2768,8 @@ const state = {
   fruitCosts: (savedState && savedState.fruitCosts) || {},
   costConfig: (savedState && savedState.costConfig) || {
     packagingCost: 5,        // 包材耗材成本 (元/盒)
-    laborCost: 0,            // 人工處理/加工成本 (元/盒)
+    laborCost: 8,            // 人工處理/加工成本 (元/盒，預設 8)
+    laborDefaultV2: true,
     sellingPrice: 80,        // 預計販售價格 (元/盒)
     targetMargin: 50,        // 目標毛利率 (%)
   },
@@ -3096,6 +3097,16 @@ function preserveScrollAndFocus(fn) {
   }
 }
 
+// 人工處理費預設改為 8 元（2026-12）：舊存檔／舊配方為 0 者套用一次
+function normalizeCostConfig(c) {
+  if (c && !c.laborDefaultV2) {
+    if (!Number(c.laborCost)) c.laborCost = 8;
+    c.laborDefaultV2 = true;
+  }
+  return c;
+}
+normalizeCostConfig(state.costConfig);
+
 // 標籤預設值改版（2026-12）：法定 4-9-4、維生素C／鉀預設不標示；舊存檔套用一次
 if (state.labelConfig && !state.labelConfig.labelDefaultsV2) {
   state.labelConfig.calorieMethod = 'factor';
@@ -3141,6 +3152,8 @@ function renderNavbar() {
     // 「開發中」解鎖前只顯示入口按鈕；解鎖後顯示五個開發中分頁、隱藏入口
     const lockBtn = document.getElementById('nav-btn-devlock');
     if (lockBtn) lockBtn.style.display = devUnlocked ? '' : 'none';
+    const backupBtn = document.getElementById('backup-modal-btn');
+    if (backupBtn) backupBtn.style.display = devUnlocked ? '' : 'none';
     if (tab === 'dev') btn.style.display = devUnlocked ? 'none' : '';
     else if (LOCKED_TABS[tab]) btn.style.display = devUnlocked ? '' : 'none';
     const baseClasses = 'px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm transition-all flex items-center space-x-1 whitespace-nowrap shrink-0';
@@ -3190,6 +3203,8 @@ async function submitTabUnlock(ev) {
 function lockDevTabs() {
   try { sessionStorage.removeItem(TAB_UNLOCK_KEY); } catch (e) {}
   window.__cfruitUnlocked = false;
+  const bm = document.getElementById('backup-modal-container');
+  if (bm) bm.innerHTML = '';
   state.activeTab = 'label';
   render();
 }
@@ -3437,7 +3452,7 @@ function getFruitCostConfig(fruitId, storageType = 'fresh') {
 function calcPlateCosts() {
   const cfg = state.costConfig || {
     packagingCost: 5,
-    laborCost: 0,
+    laborCost: 8,
     sellingPrice: 80,
     targetMargin: 50,
   };
@@ -5304,7 +5319,7 @@ function calcFruitProcurementSignal(fruitId, currentPrice) {
  */
 function calcMarginStressTest(fruitId, simPrice, customYieldRate) {
   const baseline = calcPlateCosts();
-  const cfg = state.costConfig || { packagingCost: 5, laborCost: 0, sellingPrice: 80, targetMargin: 50 };
+  const cfg = state.costConfig || { packagingCost: 5, laborCost: 8, sellingPrice: 80, targetMargin: 50 };
   const sellingPrice = Math.max(1, Number(cfg.sellingPrice) || 80);
   const fruit = getFruit(fruitId);
 
@@ -8333,7 +8348,7 @@ function renderCostLiveCalculatorHtml() {
   const costs = calcPlateCosts();
   const cfg = state.costConfig || {
     packagingCost: 5,
-    laborCost: 0,
+    laborCost: 8,
     sellingPrice: 80,
     targetMargin: 50,
   };
@@ -8580,7 +8595,7 @@ function getPlateCostViewHtml() {
   const costs = calcPlateCosts();
   const cfg = state.costConfig || {
     packagingCost: 5,
-    laborCost: 0,
+    laborCost: 8,
     sellingPrice: 80,
     targetMargin: 50,
   };
@@ -10573,7 +10588,7 @@ function applySavedRecipeToLabel(recipeId) {
   }
 
   if (r.fruitCosts) state.fruitCosts = JSON.parse(JSON.stringify(r.fruitCosts));
-  if (r.costConfig) state.costConfig = JSON.parse(JSON.stringify(r.costConfig));
+  if (r.costConfig) state.costConfig = normalizeCostConfig(JSON.parse(JSON.stringify(r.costConfig)));
 
   autoSaveCurrentState();
   renderTabContent();
@@ -10862,6 +10877,8 @@ function getLabelGeneratorHtml() {
             `}
           </div>
 
+          ${isTabUnlocked('dev') ? `
+          <!-- 快速套用模板與包裝規格：僅在解鎖「開發中」時顯示 -->
           <!-- Preset Templates -->
           <div class="bg-white rounded-3xl p-6 shadow-soft border border-slate-200/60 space-y-4">
             <h3 class="text-sm font-bold text-slate-800 flex items-center space-x-1.5">
@@ -10996,6 +11013,7 @@ function getLabelGeneratorHtml() {
               <span class="text-slate-400">符合食藥署淨重與份量對照規範</span>
             </div>
           </div>
+          ` : ''}
 
           <!-- Format & Voluntary Nutrients -->
           <div class="bg-white rounded-3xl p-6 shadow-soft border border-slate-200/60 space-y-4">
@@ -12449,7 +12467,7 @@ window.updateCostConfig = function (field, val) {
   if (!state.costConfig) {
     state.costConfig = {
       packagingCost: 5,
-      laborCost: 0,
+      laborCost: 8,
       sellingPrice: 80,
       targetMargin: 50,
     };
@@ -13324,7 +13342,7 @@ window.loadRecipe = function (recipeId) {
     state.fruitCosts = JSON.parse(JSON.stringify(r.fruitCosts));
   }
   if (r.costConfig) {
-    state.costConfig = JSON.parse(JSON.stringify(r.costConfig));
+    state.costConfig = normalizeCostConfig(JSON.parse(JSON.stringify(r.costConfig)));
   }
   syncLabelWeightWithPlate();
   state.recipesModalOpen = false;
@@ -14181,6 +14199,7 @@ window.handleSeasonSearch = function(term) {
 // ==========================================
 
 window.openBackupModal = function() {
+  if (!isTabUnlocked('dev')) { switchTab('dev'); return; } // 全站備份／還原僅限開發中解鎖後使用
   const container = document.getElementById('backup-modal-container');
   if (!container) return;
 
