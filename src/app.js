@@ -1843,6 +1843,78 @@ const DEFAULT_COMMERCIAL_RECIPES = [
       "sourceType": "plate"
     },
     "totalCalories": 81.3
+  },
+  {
+    "id": "recipe_rd_09",
+    "name": "綜合瓜果汁A",
+    "zone": "R&D研發中",
+    "spec": "180g",
+    "plateItems": [
+      {
+        "fruitId": "cantaloupe",
+        "grams": 120,
+        "storageType": "fresh"
+      },
+      {
+        "fruitId": "apple_fuji",
+        "grams": 40,
+        "storageType": "fresh"
+      },
+      {
+        "fruitId": "guava_pearl",
+        "grams": 20,
+        "storageType": "fresh"
+      }
+    ],
+    "createdAt": "2026/12/03",
+    "totalWeight": 180,
+    "labelConfig": {
+      "productName": "綜合瓜果汁A",
+      "servingSize": 180,
+      "servingsPerPkg": 1,
+      "labelFormat": "dual",
+      "includeFiber": true,
+      "includeVitaminC": true,
+      "includePotassium": true,
+      "sourceType": "plate"
+    },
+    "totalCalories": 72
+  },
+  {
+    "id": "recipe_rd_10",
+    "name": "綜合瓜果汁B",
+    "zone": "R&D研發中",
+    "spec": "180g",
+    "plateItems": [
+      {
+        "fruitId": "cantaloupe",
+        "grams": 100,
+        "storageType": "fresh"
+      },
+      {
+        "fruitId": "apple_fuji",
+        "grams": 40,
+        "storageType": "fresh"
+      },
+      {
+        "fruitId": "guava_pearl",
+        "grams": 40,
+        "storageType": "fresh"
+      }
+    ],
+    "createdAt": "2026/12/03",
+    "totalWeight": 180,
+    "labelConfig": {
+      "productName": "綜合瓜果汁B",
+      "servingSize": 180,
+      "servingsPerPkg": 1,
+      "labelFormat": "dual",
+      "includeFiber": true,
+      "includeVitaminC": true,
+      "includePotassium": true,
+      "sourceType": "plate"
+    },
+    "totalCalories": 72.8
   }
 ];
 
