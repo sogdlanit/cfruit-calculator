@@ -3189,7 +3189,7 @@ async function submitTabUnlock(ev) {
 function lockDevTabs() {
   try { sessionStorage.removeItem(TAB_UNLOCK_KEY); } catch (e) {}
   window.__cfruitUnlocked = false;
-  state.activeTab = 'plate';
+  state.activeTab = 'label';
   render();
 }
 
