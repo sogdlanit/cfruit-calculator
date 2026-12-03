@@ -977,7 +977,7 @@
     ],
     "description": "連黑籽一起嚼食，膳食纖維高達 5.3g，酸甜風味十足，富含生物類黃酮與維生素 A、C。",
     "nutrition_per_100g": {
-      "calories": 102.0,
+      "calories": 94.0,
       "water": 73.9,
       "protein": 2.0,
       "fat": 2.2,

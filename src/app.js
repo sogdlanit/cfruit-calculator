@@ -379,7 +379,7 @@ const DEFAULT_COMMERCIAL_RECIPES = [
       "includePotassium": true,
       "sourceType": "plate"
     },
-    "totalCalories": 101
+    "totalCalories": 97.8
   },
   {
     "id": "recipe_xgd_02",
@@ -1414,7 +1414,7 @@ const DEFAULT_COMMERCIAL_RECIPES = [
       "includePotassium": true,
       "sourceType": "plate"
     },
-    "totalCalories": 70.2
+    "totalCalories": 86.4
   },
   {
     "id": "recipe_cs_13",
@@ -1594,7 +1594,7 @@ const DEFAULT_COMMERCIAL_RECIPES = [
       "includePotassium": true,
       "sourceType": "plate"
     },
-    "totalCalories": 70.2
+    "totalCalories": 86.4
   },
   {
     "id": "recipe_rd_03",
@@ -11687,7 +11687,7 @@ function renderModal() {
                                       : r.zone === 'R&D研發中' ? '<span class="text-3xs px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 border border-amber-200">🔬 R&D研發中</span>'
                                       : '<span class="text-3xs px-2 py-0.5 rounded-full font-bold bg-purple-100 text-purple-800 border border-purple-200">📝 自訂配方</span>';
                       
-                      const calories = r.totalCalories || calcRecipeTotalCalories(r.plateItems);
+                      const calories = calcRecipeTotalCalories(r.plateItems || []) || r.totalCalories || 0;
 
                       if (isEditing) {
                         return `
