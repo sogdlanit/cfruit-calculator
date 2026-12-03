@@ -10431,6 +10431,14 @@ function applySavedRecipeToLabel(recipeId) {
 
   autoSaveCurrentState();
   renderTabContent();
+
+  // 手機版：套用配方後自動捲到標籤預覽
+  if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+    requestAnimationFrame(() => {
+      const el = document.getElementById('print-area');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
 }
 
 function handleLabelSourceChange(val) {
@@ -10999,7 +11007,7 @@ function getLabelGeneratorHtml() {
         </div>
 
         <!-- Right: Real-time Label Sticker Preview (5 cols) -->
-        <div class="lg:col-span-5 sticky top-20 space-y-4" id="print-area">
+        <div class="lg:col-span-5 order-first lg:order-none lg:sticky lg:top-20 scroll-mt-24 space-y-4" id="print-area">
           <div class="bg-slate-100/80 rounded-3xl p-6 border border-slate-200/80 shadow-soft">
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center space-x-1.5 text-xs font-bold text-slate-700">
