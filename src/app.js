@@ -537,8 +537,13 @@ const DEFAULT_COMMERCIAL_RECIPES = [
     "plateItems": [
       {
         "fruitId": "beetroot",
-        "grams": 30,
-        "storageType": "fresh"
+        "grams": 10,
+        "storageType": "frozen"
+      },
+      {
+        "fruitId": "beetroot",
+        "grams": 20,
+        "storageType": "frozen"
       },
       {
         "fruitId": "apple_fuji",
@@ -551,7 +556,7 @@ const DEFAULT_COMMERCIAL_RECIPES = [
         "storageType": "fresh"
       },
       {
-        "fruitId": "lemon",
+        "fruitId": "lemon_juice",
         "grams": 1,
         "storageType": "fresh"
       }
@@ -1610,6 +1615,18 @@ if (!savedRecipes || !Array.isArray(savedRecipes) || savedRecipes.length === 0) 
   if (missing.length > 0) {
     savedRecipes = [...savedRecipes, ...JSON.parse(JSON.stringify(missing))];
     setStoredJSON(RECIPES_KEY, savedRecipes);
+  }
+  // 遷移：紅果昔舊版（甜菜根 30g 一列、檸檬果肉）未經使用者修改者，更新為冷凍甜菜根 10g + 紅菜頭 20g、檸檬汁 1g
+  const redIdx = savedRecipes.findIndex(r => r && r.id === 'recipe_xgd_06');
+  const redOld = redIdx >= 0 ? savedRecipes[redIdx] : null;
+  if (redOld && Array.isArray(redOld.plateItems)
+      && redOld.plateItems.some(i => i.fruitId === 'beetroot' && Number(i.grams) === 30)
+      && redOld.plateItems.some(i => i.fruitId === 'lemon' && Number(i.grams) === 1)) {
+    const redNew = DEFAULT_COMMERCIAL_RECIPES.find(r => r.id === 'recipe_xgd_06');
+    if (redNew) {
+      savedRecipes[redIdx] = JSON.parse(JSON.stringify(redNew));
+      setStoredJSON(RECIPES_KEY, savedRecipes);
+    }
   }
 }
 
