@@ -242,6 +242,37 @@ const SUPPLEMENTARY_INGREDIENTS = {
     },
     tfda_sample_name: '雞蛋布丁'
   },
+  lemon_juice: {
+    id: 'lemon_juice',
+    name: '檸檬汁',
+    english_name: 'Lemon Juice',
+    category: '調味原料',
+    emoji: '🍋',
+    themeColor: 'yellow',
+    serving_unit: { name: '大匙', grams: 15 },
+    gi_level: 'low',
+    gi_value: 20,
+    tags: ['現榨原汁', '極低糖', '酸味調和'],
+    description: '現榨檸檬原汁，提供酸香與維生素 C，用於平衡配方甜度並抑制果泥褐變。',
+    nutrition_per_100g: {
+      calories: 30.0,
+      water: 91.7,
+      protein: 0.5,
+      fat: 0.4,
+      carbohydrates: 7.0,
+      sugar: 1.2,
+      dietary_fiber: 0.2,
+      vitamin_c: 40.8,
+      potassium: 123.0,
+      magnesium: 9.0,
+      calcium: 11.0,
+      sodium: 1.0,
+      saturated_fat: 0.1,
+      trans_fat: 0.0
+    },
+    tfda_url: 'https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=1&id=23',
+    tfda_sample_name: '檸檬汁平均值 (D38003)'
+  },
   sugar: {
     id: 'sugar',
     name: '糖/糖漿',
