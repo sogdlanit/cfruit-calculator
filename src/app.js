@@ -3110,6 +3110,8 @@ function render() {
   if (!Array.isArray(state.plateItems)) {
     state.plateItems = [];
   }
+  if (state.activeTab === 'dev' && isTabUnlocked('dev')) state.activeTab = 'cost';
+  else if (!isTabUnlocked(state.activeTab)) state.activeTab = 'dev';
   preserveScrollAndFocus(() => {
     autoSaveCurrentState();
     renderNavbar();
@@ -3131,9 +3133,13 @@ function renderNavbar() {
     }
   }
 
-  ['plate', 'cost', 'inventory', 'season', 'label', 'catalog', 'comparison'].forEach((tab) => {
+  const devUnlocked = isTabUnlocked('dev');
+  ['plate', 'cost', 'inventory', 'season', 'label', 'catalog', 'comparison', 'dev'].forEach((tab) => {
     const btn = document.getElementById(`nav-btn-${tab}`);
     if (!btn) return;
+    // 「開發中」解鎖前只顯示入口按鈕；解鎖後顯示五個開發中分頁、隱藏入口
+    if (tab === 'dev') btn.style.display = devUnlocked ? 'none' : '';
+    else if (LOCKED_TABS[tab]) btn.style.display = devUnlocked ? '' : 'none';
     const baseClasses = 'px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm transition-all flex items-center space-x-1 whitespace-nowrap shrink-0';
     if (state.activeTab === tab) {
       btn.className = `${baseClasses} bg-emerald-600 text-white shadow-sm shadow-emerald-600/30`;
@@ -3147,7 +3153,7 @@ function renderNavbar() {
 // 分頁密碼鎖：僅存密碼 SHA-256 雜湊；解鎖狀態存 sessionStorage（關閉瀏覽器分頁後需重新輸入）
 // 注意：純前端防護，可擋一般使用者，無法防懂技術者讀取原始碼中的資料。
 // ==========================================
-const LOCKED_TABS = { cost: '💰 原料成本庫', inventory: '📈 價格波動庫', season: '🗓️ 產季指南', catalog: '📖 水果百科', comparison: '⚖️ 雙果 PK' };
+const LOCKED_TABS = { dev: '🚧 開發中', cost: '💰 原料成本庫', inventory: '📈 價格波動庫', season: '🗓️ 產季指南', catalog: '📖 水果百科', comparison: '⚖️ 雙果 PK' };
 const TAB_LOCK_HASH = '8c55ff95a660f37cb05e644e7691e6c66593f453cb2cbaa4d64aa59b40ae8032';
 const TAB_UNLOCK_KEY = 'cfruit_tab_unlocked_v1';
 
@@ -3183,7 +3189,7 @@ function getTabLockHtml(tab) {
     <div class="max-w-sm mx-auto mt-10 bg-white rounded-2xl shadow-card border border-slate-200 p-6 text-center space-y-4">
       <div class="text-4xl">🔒</div>
       <h2 class="text-lg font-extrabold text-slate-800">${LOCKED_TABS[tab]}</h2>
-      <p class="text-xs text-slate-500">此分頁需輸入密碼才能查看</p>
+      <p class="text-xs text-slate-500">開發中功能，需輸入密碼才能查看</p>
       <form onsubmit="return submitTabUnlock(event)" class="space-y-3">
         <input id="tab-lock-input" type="password" autocomplete="off" autocapitalize="characters" placeholder="請輸入密碼"
           class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-base text-center focus:border-emerald-500 focus:outline-hidden" />

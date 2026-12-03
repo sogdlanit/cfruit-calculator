@@ -150,8 +150,17 @@
             </button>
 
             <button
+              id="nav-btn-dev"
+              onclick="switchTab('dev')"
+              class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-medium text-xs sm:text-sm transition-all flex items-center space-x-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap shrink-0"
+            >
+              <span>🚧 開發中</span>
+            </button>
+
+            <button
               id="nav-btn-cost"
               onclick="switchTab('cost')"
+              style="display:none"
               class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-medium text-xs sm:text-sm transition-all flex items-center space-x-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap shrink-0"
             >
               <span>💰 原料成本庫</span>
@@ -161,6 +170,7 @@
             <button
               id="nav-btn-inventory"
               onclick="switchTab('inventory')"
+              style="display:none"
               class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-medium text-xs sm:text-sm transition-all flex items-center space-x-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap shrink-0"
             >
               <span>📈 價格波動庫</span>
@@ -170,6 +180,7 @@
             <button
               id="nav-btn-season"
               onclick="switchTab('season')"
+              style="display:none"
               class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-medium text-xs sm:text-sm transition-all flex items-center space-x-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap shrink-0"
             >
               <span>🗓️ 產季指南</span>
@@ -179,6 +190,7 @@
             <button
               id="nav-btn-catalog"
               onclick="switchTab('catalog')"
+              style="display:none"
               class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-medium text-xs sm:text-sm transition-all flex items-center space-x-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap shrink-0"
             >
               <span>📖 水果百科</span>
@@ -187,6 +199,7 @@
             <button
               id="nav-btn-comparison"
               onclick="switchTab('comparison')"
+              style="display:none"
               class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-medium text-xs sm:text-sm transition-all flex items-center space-x-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap shrink-0"
             >
               <span>⚖️ 雙果 PK</span>
