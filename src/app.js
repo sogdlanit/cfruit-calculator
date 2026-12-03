@@ -10623,17 +10623,6 @@ function getLabelGeneratorHtml() {
           </p>
         </div>
 
-        <div class="flex items-center space-x-2 flex-wrap gap-y-2">
-          <button onclick="downloadLabelImage(2)" class="px-3.5 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-xs transition flex items-center space-x-1.5 active:scale-95 shrink-0" id="download-label-img-btn" title="直接下載高畫質 PNG 標籤貼紙圖片">
-            <span>🖼️ 下載標籤圖片 (PNG)</span>
-          </button>
-          <button onclick="window.print()" class="px-3.5 py-2 text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-xl shadow-xs transition flex items-center space-x-1.5 shrink-0">
-            <span>🖨️ 列印標籤貼紙</span>
-          </button>
-          <button onclick="copyLabelPlainText()" class="px-3 py-2 text-xs font-semibold bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-xl transition flex items-center space-x-1 shrink-0" id="copy-label-btn">
-            <span>📋 複製純文字</span>
-          </button>
-        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -11197,6 +11186,21 @@ function getLabelGeneratorHtml() {
                   <span>📐 下載向量圖檔 (SVG)</span>
                 </button>
                 <span class="text-3xs text-slate-400">適用於條碼貼紙、生鮮切盒包裝</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+                <button
+                  onclick="window.print()"
+                  class="p-2.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold rounded-xl shadow-2xs transition flex items-center justify-center space-x-1.5 active:scale-95"
+                >
+                  <span>🖨️ 列印標籤貼紙</span>
+                </button>
+                <button
+                  onclick="copyLabelPlainText()"
+                  id="copy-label-btn"
+                  class="p-2.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold rounded-xl shadow-2xs transition flex items-center justify-center space-x-1.5 active:scale-95"
+                >
+                  <span>📋 複製純文字</span>
+                </button>
               </div>
             </div>
 
