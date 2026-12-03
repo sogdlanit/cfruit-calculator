@@ -132,6 +132,15 @@
           <!-- Navigation Tabs -->
           <nav class="flex items-center space-x-1 sm:space-x-1.5 overflow-x-auto scrollbar-none py-1 ml-2 min-w-0">
             <button
+              id="nav-btn-label"
+              onclick="switchTab('label')"
+              class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-medium text-xs sm:text-sm transition-all flex items-center space-x-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap shrink-0"
+            >
+              <span>🏷️ 商品法規標籤</span>
+              <span class="text-3xs font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-md hidden lg:inline-block">合規</span>
+            </button>
+
+            <button
               id="nav-btn-plate"
               onclick="switchTab('plate')"
               class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm transition-all flex items-center space-x-1.5 bg-emerald-600 text-white shadow-sm shadow-emerald-600/30 whitespace-nowrap shrink-0"
@@ -165,15 +174,6 @@
             >
               <span>🗓️ 產季指南</span>
               <span class="text-3xs font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-md hidden lg:inline-block">當令</span>
-            </button>
-
-            <button
-              id="nav-btn-label"
-              onclick="switchTab('label')"
-              class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-medium text-xs sm:text-sm transition-all flex items-center space-x-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap shrink-0"
-            >
-              <span>🏷️ 商品法規標籤</span>
-              <span class="text-3xs font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-md hidden lg:inline-block">合規</span>
             </button>
 
             <button
