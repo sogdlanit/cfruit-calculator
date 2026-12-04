@@ -501,7 +501,7 @@ const DEFAULT_COMMERCIAL_RECIPES = [
       },
       {
         "fruitId": "pineapple",
-        "grams": 55,
+        "grams": 50,
         "storageType": "fresh"
       },
       {
@@ -511,10 +511,10 @@ const DEFAULT_COMMERCIAL_RECIPES = [
       }
     ],
     "createdAt": "2026/09/19",
-    "totalWeight": 190,
+    "totalWeight": 185,
     "labelConfig": {
       "productName": "綠果昔",
-      "servingSize": 190,
+      "servingSize": 185,
       "servingsPerPkg": 1,
       "labelFormat": "dual",
       "includeFiber": true,
@@ -522,7 +522,7 @@ const DEFAULT_COMMERCIAL_RECIPES = [
       "includePotassium": true,
       "sourceType": "plate"
     },
-    "totalCalories": 85.2
+    "totalCalories": 80.5
   },
   {
     "id": "recipe_xgd_05",
@@ -1948,6 +1948,9 @@ if (!savedRecipes || !Array.isArray(savedRecipes) || savedRecipes.length === 0) 
       'apple_fuji:60|beetroot:30|lemon:1|pineapple:80',
       'apple_fuji:60|beetroot:10|beetroot:20|lemon_juice:1|pineapple:80',
       'apple_fuji:60|beetroot:10|carrot:20|lemon_juice:1|pineapple:80'
+    ],
+    recipe_xgd_04: [ // 綠果昔（鳳梨 55→50，2026-12-04）
+      'apple_fuji:20|celery:10|kiwi_green:20|mango_irwin:50|pineapple:55|spinach:35'
     ],
     recipe_xgd_02: [ // 野莓
       'apple_fuji:60|blueberry:7|cranberry:14|pineapple:55|strawberry:25'
